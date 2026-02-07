@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SpiceSquare Order</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: Arial; background:#f7f7f7; padding:15px }
+.card { background:#fff; padding:15px; border-radius:10px; margin-bottom:15px }
+button { padding:12px; width:100%; font-size:16px; margin-top:10px }
+.menu-item { display:flex; justify-content:space-between; margin:8px 0 }
+input { width:100%; padding:10px; margin-top:5px }
+</style>
+</head>
+
+<body>
+
+<h2>🍽️ SpiceSquare</h2>
+
+<div class="card">
+<h3>Menu</h3>
+
+<div class="menu-item">
+<span>Margherita Pizza</span>
+<span>₹250 <button onclick="addItem('Margherita Pizza',250)">Add</button></span>
+</div>
+
+<div class="menu-item">
+<span>Cheese Burger</span>
+<span>₹180 <button onclick="addItem('Cheese Burger',180)">Add</button></span>
+</div>
+
+<div class="menu-item">
+<span>French Fries</span>
+<span>₹120 <button onclick="addItem('French Fries',120)">Add</button></span>
+</div>
+</div>
+
+<div class="card">
+<h3>Customer Details</h3>
+<input id="name" placeholder="Customer Name">
+<input id="address" placeholder="Address">
+<input id="distance" type="number" placeholder="Distance (km)">
+</div>
+
+<div class="card">
+<h3>Payment Method</h3>
+<button onclick="selectPayment('UPI')">Pay via UPI</button>
+<button onclick="selectPayment('COD')">Cash on Delivery</button>
+</div>
+
+<div class="card">
+<h3>Order Summary</h3>
+<p id="summary">No items</p>
+<p id="time"></p>
+<button onclick="placeOrder()">Place Order</button>
+</div>
+
+<script>
+let cart = [];
+let total = 0;
+let paymentMode = "";
+
+function addItem(name, price) {
+  cart.push({name, price});
+  total += price;
+  updateSummary();
+}
+
+function updateSummary() {
+  let text = "";
+  cart.forEach(i => text += i.name + " ₹" + i.price + "<br>");
+  document.getElementById("summary").innerHTML = text + "<b>Total: ₹" + total + "</b>";
+}
+
+function selectPayment(mode) {
+  paymentMode = mode;
+  alert("Payment Selected: " + mode);
+}
+
+function calculateTime(distance) {
+  let time = 15;
+  if (distance > 1) time += (distance - 1) * 5;
+  if (total > 600) time += 5;
+  return time;
+}
+
+function placeOrder() {
+  let name = document.getElementById("name").value;
+  let address = document.getElementById("address").value;
+  let distance = parseFloat(document.getElementById("distance").value);
+
+  if (!name || !address || !distance || cart.length == 0 || !paymentMode) {
+    alert("Complete all details");
+    return;
+  }
+
+  let deliveryTime = calculateTime(distance);
+  document.getElementById("time").innerHTML =
+    "⏱️ Estimated Delivery: " + deliveryTime + " minutes";
+
+  let orderText = `New Order - SpiceSquare
+Name: ${name}
+Address: ${address}
+Distance: ${distance} km
+Order:
+${cart.map(i=>i.name+" ₹"+i.price).join(", ")}
+
+Total: ₹${total}
+Payment: ${paymentMode}
+Delivery Time: ${deliveryTime} min`;
+
+  if (paymentMode === "UPI") {
+    payUPI(total);
+  }
+
+  setTimeout(()=>{
+    window.location.href =
+    "https://wa.me/91XXXXXXXXXX?text=" + encodeURIComponent(orderText);
+  }, 1000);
+}
+
+function payUPI(amount) {
+  const upiURL =
+    "upi://pay?pa=8780343199@bobye&pn=Sulaiq%20Lota&tn=SpiceSquare%20Order&am=" +
+    amount + "&cu=INR";
+  window.location.href = upiURL;
+}
+</script>
+
+</body>
+</html>
